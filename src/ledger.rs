@@ -55,19 +55,19 @@ impl Ledger{
 
     fn handle_dispute(&mut self, raw_row: &RawRow) -> Result<(), String> {
         let Some(tx) = self.transactions.get_mut(&raw_row.tx_id) else {
-            return Ok(());
+            return Err("transaction not found".into());
         };
         
         if tx.client_id != raw_row.client_id {
-            return Ok(());
+            return Err("transaction client ID does not match dispute client ID".into());
         };
 
         let Some(account) = self.accounts.get_mut(&raw_row.client_id) else {
-            return Ok(());
+            return Err("account not found".into())
         };
 
         if account.locked {
-            return Ok(());
+            return Err(format!("account {} is locked", raw_row.client_id));
         }
 
         let amount = tx.amount;
@@ -94,7 +94,9 @@ impl Ledger{
                 account.locked = true;
                 tx.state = TxState::ChargedBack;
             }
-            _ => {}
+            _ => { 
+                return Err("invalid dispute operation".into());
+            }
         }
         Ok(())
     }

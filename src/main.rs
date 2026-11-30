@@ -52,9 +52,9 @@ fn run(path: &Path) -> anyhow::Result<()> {
     let mut ledger = Ledger::default();
     for record in input::read_records(file) {
         let record = record.context("failed to parse CSV record")?;
-        ledger.process_transaction(&record)
-            .map_err(anyhow::Error::msg)
-            .with_context(|| format!("failed to process transaction {}", record.tx_id))?;
+        if let Err(e) = ledger.process_transaction(&record) {
+        eprintln!("skipping transaction {}: {e}", record.tx_id);
+        }
     }
 
     output::write_accounts(io::stdout().lock(), &ledger.get_account_list())

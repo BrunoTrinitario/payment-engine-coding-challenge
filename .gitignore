@@ -3,3 +3,8 @@
 # Added by cargo
 
 /target
+
+# Test CSVs: only the demo files are tracked
+/tests/transactions/*.csv
+!/tests/transactions/demo_input_transaction.csv
+!/tests/transactions/demo_output_transaction.csv

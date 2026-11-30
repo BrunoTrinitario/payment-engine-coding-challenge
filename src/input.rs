@@ -4,7 +4,7 @@ use std::io::Read;
 
 #[derive(Deserialize, Debug, Clone, Copy, PartialEq)]
 #[serde(rename_all = "lowercase")]
-pub enum txType {
+pub enum TxType {
     Deposit,
     Withdrawal,
     Dispute,
@@ -15,7 +15,7 @@ pub enum txType {
 #[derive(Deserialize, Debug)]
 pub struct RawRow {
     #[serde(rename = "type")]
-    pub tx_type: txType,
+    pub tx_type: TxType,
     #[serde(rename = "client")]
     pub client_id: u16,
     #[serde(rename = "tx")]

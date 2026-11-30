@@ -1,5 +1,8 @@
 mod input;
-mod processor;
+mod ledger;
+mod models;
+mod output;
+mod validators;
 use std::{
     env,
     ffi::OsString,
@@ -8,8 +11,8 @@ use std::{
     path::{Path, PathBuf},
     process::ExitCode,
 };
-
 use anyhow::Context;
+use crate::ledger::Ledger;
 
 const USAGE: &str = "usage: cargo run -- <transactions.csv> > <accounts.csv>";
 
@@ -46,12 +49,14 @@ fn run(path: &Path) -> anyhow::Result<()> {
     let file = File::open(path)
         .with_context(|| format!("failed to open {}", path.display()))?;
 
+    let mut ledger = Ledger::default();
     for record in input::read_records(file) {
         let record = record.context("failed to parse CSV record")?;
-        processor::process_transaction(&record)
+        ledger.process_transaction(&record)
             .map_err(anyhow::Error::msg)
             .with_context(|| format!("failed to process transaction {}", record.tx_id))?;
     }
 
-    Ok(())
+    output::write_accounts(io::stdout().lock(), &ledger.get_account_list())
+        .context("failed to write accounts")
 }

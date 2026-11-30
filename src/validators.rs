@@ -1,14 +1,14 @@
-use crate::input::{RawRow, txType};
+use crate::input::{RawRow, TxType};
 use rust_decimal::Decimal;
 
-fn validate_transaction(rawRow: &RawRow) -> Result<(bool), String> {
-    validate_amount(&rawRow.tx_type, &rawRow.amount)?;
+pub fn validate_transaction(raw_row: &RawRow) -> Result<bool, String> {
+    validate_amount(&raw_row.tx_type, &raw_row.amount)?;
 
-     Ok((true))
+     Ok(true)
 }
 
-fn validate_amount(tx_type: &txType, amount: &Option<Decimal>) -> Result<bool, String> {
-    use txType::*;
+fn validate_amount(tx_type: &TxType, amount: &Option<Decimal>) -> Result<bool, String> {
+    use TxType::*;
     match (tx_type, amount) {
         (Deposit | Withdrawal, Some(amount)) if *amount > Decimal::ZERO => Ok(true),
         (Deposit | Withdrawal, Some(amount)) => {
@@ -20,11 +20,4 @@ fn validate_amount(tx_type: &txType, amount: &Option<Decimal>) -> Result<bool, S
         }
         (Dispute | Resolve | Chargeback, None) => Ok(true),
     }
-}
-
-pub fn process_transaction(rawRow: &RawRow) -> Result<(), String> {
-    validate_transaction(rawRow)?;
-
-
-    Ok(())
 }

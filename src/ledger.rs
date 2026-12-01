@@ -109,3 +109,124 @@ impl Ledger{
 
 }
 
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rust_decimal::Decimal;
+
+    fn d(s: &str) -> Decimal {
+        s.parse().unwrap()
+    }
+
+    fn tx(ledger: &mut Ledger, tx_type: TxType, client_id: u16, tx_id: u32, amount: Option<&str>) -> Result<(), String> {
+        ledger.process_transaction(&RawRow { tx_type, client_id, tx_id, amount: amount.map(d) })
+    }
+
+    fn account(ledger: &Ledger, client_id: u16) -> &Account {
+        &ledger.accounts[&client_id]
+    }
+
+    #[test]
+    fn withdraw_exact_balance_leaves_zero() {
+        let mut l = Ledger::default();
+        tx(&mut l, TxType::Deposit, 1, 1, Some("1.5")).unwrap();
+        tx(&mut l, TxType::Withdrawal, 1, 2, Some("1.5")).unwrap();
+        assert_eq!(account(&l, 1).available, Decimal::ZERO);
+    }
+
+    #[test]
+    fn withdraw_one_unit_over_balance_fails() {
+        let mut l = Ledger::default();
+        tx(&mut l, TxType::Deposit, 1, 1, Some("1.5")).unwrap();
+        assert!(tx(&mut l, TxType::Withdrawal, 1, 2, Some("1.5001")).is_err());
+        assert_eq!(account(&l, 1).available, d("1.5"));
+    }
+
+    #[test]
+    fn zero_amount_deposit_is_rejected() {
+        let mut l = Ledger::default();
+        assert!(tx(&mut l, TxType::Deposit, 1, 1, Some("0")).is_err());
+    }
+
+    #[test]
+    fn dispute_then_resolve_restores_funds() {
+        let mut l = Ledger::default();
+        tx(&mut l, TxType::Deposit, 1, 1, Some("10")).unwrap();
+        tx(&mut l, TxType::Dispute, 1, 1, None).unwrap();
+        assert_eq!(account(&l, 1).available, Decimal::ZERO);
+        assert_eq!(account(&l, 1).held, d("10"));
+
+        tx(&mut l, TxType::Resolve, 1, 1, None).unwrap();
+        assert_eq!(account(&l, 1).available, d("10"));
+        assert_eq!(account(&l, 1).held, Decimal::ZERO);
+    }
+
+    #[test]
+    fn chargeback_on_deposit_removes_funds_and_locks() {
+        let mut l = Ledger::default();
+        tx(&mut l, TxType::Deposit, 1, 1, Some("10")).unwrap();
+        tx(&mut l, TxType::Dispute, 1, 1, None).unwrap();
+        tx(&mut l, TxType::Chargeback, 1, 1, None).unwrap();
+        let acc = account(&l, 1);
+        assert_eq!(acc.total(), Decimal::ZERO);
+        assert!(acc.locked);
+    }
+
+    #[test]
+    fn chargeback_on_withdrawal_returns_funds_and_locks() {
+        let mut l = Ledger::default();
+        tx(&mut l, TxType::Deposit, 1, 1, Some("10")).unwrap();
+        tx(&mut l, TxType::Withdrawal, 1, 2, Some("4")).unwrap();
+        tx(&mut l, TxType::Dispute, 1, 2, None).unwrap();
+        tx(&mut l, TxType::Chargeback, 1, 2, None).unwrap();
+        let acc = account(&l, 1);
+        assert_eq!(acc.available, d("10"));
+        assert_eq!(acc.held, Decimal::ZERO);
+        assert!(acc.locked);
+    }
+
+    #[test]
+    fn dispute_after_funds_withdrawn_goes_negative() {
+        let mut l = Ledger::default();
+        tx(&mut l, TxType::Deposit, 1, 1, Some("10")).unwrap();
+        tx(&mut l, TxType::Withdrawal, 1, 2, Some("10")).unwrap();
+        tx(&mut l, TxType::Dispute, 1, 1, None).unwrap();
+        assert_eq!(account(&l, 1).available, d("-10"));
+        assert_eq!(account(&l, 1).held, d("10"));
+    }
+
+    #[test]
+    fn locked_account_rejects_withdrawal() {
+        let mut l = Ledger::default();
+        tx(&mut l, TxType::Deposit, 1, 1, Some("10")).unwrap();
+        tx(&mut l, TxType::Deposit, 1, 2, Some("5")).unwrap();
+        tx(&mut l, TxType::Dispute, 1, 1, None).unwrap();
+        tx(&mut l, TxType::Chargeback, 1, 1, None).unwrap();
+        assert!(tx(&mut l, TxType::Withdrawal, 1, 3, Some("1")).is_err());
+        assert_eq!(account(&l, 1).available, d("5"));
+    }
+
+    #[test]
+    fn invalid_state_transitions_are_rejected() {
+        let mut l = Ledger::default();
+        tx(&mut l, TxType::Deposit, 1, 1, Some("10")).unwrap();
+        assert!(tx(&mut l, TxType::Resolve, 1, 1, None).is_err());
+        assert!(tx(&mut l, TxType::Chargeback, 1, 1, None).is_err());
+
+        tx(&mut l, TxType::Dispute, 1, 1, None).unwrap();
+        assert!(tx(&mut l, TxType::Dispute, 1, 1, None).is_err());
+        assert_eq!(account(&l, 1).held, d("10"));
+    }
+
+    #[test]
+    fn dispute_unknown_or_foreign_tx_is_rejected() {
+        let mut l = Ledger::default();
+        tx(&mut l, TxType::Deposit, 1, 1, Some("10")).unwrap();
+        tx(&mut l, TxType::Deposit, 2, 2, Some("5")).unwrap();
+        assert!(tx(&mut l, TxType::Dispute, 1, 99, None).is_err());
+        assert!(tx(&mut l, TxType::Dispute, 2, 1, None).is_err());
+        assert_eq!(account(&l, 1).held, Decimal::ZERO);
+        assert_eq!(account(&l, 2).held, Decimal::ZERO);
+    }
+}

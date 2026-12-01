@@ -21,3 +21,38 @@ fn validate_amount(tx_type: &TxType, amount: &Option<Decimal>) -> Result<bool, S
         (Dispute | Resolve | Chargeback, None) => Ok(true),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn d(s: &str) -> Decimal {
+        s.parse().unwrap()
+    }
+
+    #[test]
+    fn smallest_positive_amount_is_valid() {
+        assert!(validate_amount(&TxType::Deposit, &Some(d("0.0001"))).is_ok());
+        assert!(validate_amount(&TxType::Withdrawal, &Some(d("0.0001"))).is_ok());
+    }
+
+    #[test]
+    fn zero_and_negative_amounts_are_rejected() {
+        assert!(validate_amount(&TxType::Deposit, &Some(d("0"))).is_err());
+        assert!(validate_amount(&TxType::Withdrawal, &Some(d("-0.0001"))).is_err());
+    }
+
+    #[test]
+    fn missing_amount_is_rejected_for_deposit_and_withdrawal() {
+        assert!(validate_amount(&TxType::Deposit, &None).is_err());
+        assert!(validate_amount(&TxType::Withdrawal, &None).is_err());
+    }
+
+    #[test]
+    fn dispute_types_require_no_amount() {
+        for t in [TxType::Dispute, TxType::Resolve, TxType::Chargeback] {
+            assert!(validate_amount(&t, &None).is_ok());
+            assert!(validate_amount(&t, &Some(d("1"))).is_err());
+        }
+    }
+}

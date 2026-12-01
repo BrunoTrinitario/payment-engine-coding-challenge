@@ -21,3 +21,107 @@ resolve, 2, 2,
 dispute, 1, 999,
 deposit, 6, 11, -5.0
 withdrawal, 7, 12, 1.0
+deposit, 8, 13, 24.85
+deposit, 8, 14, 15.1234
+withdrawal, 8, 15, 4.5
+dispute, 8, 13,
+dispute, 8, 13,
+deposit, 9, 16, 27.95
+deposit, 9, 17, 16.1234
+withdrawal, 9, 18, 4.5
+withdrawal, 9, 19, 999.0
+resolve, 9, 17,
+deposit, 10, 20, 30.05
+deposit, 10, 21, 17.1234
+withdrawal, 10, 22, 5.5
+dispute, 10, 20,
+resolve, 10, 20,
+deposit, 11, 23, 33.15
+deposit, 11, 24, 18.1234
+withdrawal, 11, 25, 5.5
+dispute, 11, 24,
+chargeback, 11, 24,
+deposit, 11, 26, 3.0
+deposit, 12, 27, 36.25
+deposit, 12, 28, 19.1234
+withdrawal, 12, 29, 6.5
+dispute, 12, 29,
+chargeback, 12, 29,
+deposit, 13, 30, 39.35
+deposit, 13, 31, 20.1234
+withdrawal, 13, 32, 6.5
+dispute, 13, 30,
+dispute, 13, 30,
+deposit, 14, 33, 42.45
+deposit, 14, 34, 21.1234
+withdrawal, 14, 35, 7.5
+withdrawal, 14, 36, 999.0
+resolve, 14, 34,
+deposit, 15, 37, 45.55
+deposit, 15, 38, 22.1234
+withdrawal, 15, 39, 7.5
+dispute, 15, 37,
+resolve, 15, 37,
+deposit, 16, 40, 48.65
+deposit, 16, 41, 23.1234
+withdrawal, 16, 42, 8.5
+dispute, 16, 41,
+chargeback, 16, 41,
+deposit, 16, 43, 3.0
+deposit, 17, 44, 51.75
+deposit, 17, 45, 24.1234
+withdrawal, 17, 46, 8.5
+dispute, 17, 46,
+chargeback, 17, 46,
+deposit, 18, 47, 54.85
+deposit, 18, 48, 25.1234
+withdrawal, 18, 49, 9.5
+dispute, 18, 47,
+dispute, 18, 47,
+deposit, 19, 50, 57.95
+deposit, 19, 51, 26.1234
+withdrawal, 19, 52, 9.5
+withdrawal, 19, 53, 999.0
+resolve, 19, 51,
+deposit, 20, 54, 60.05
+deposit, 20, 55, 27.1234
+withdrawal, 20, 56, 10.5
+dispute, 20, 54,
+resolve, 20, 54,
+deposit, 21, 57, 63.15
+deposit, 21, 58, 28.1234
+withdrawal, 21, 59, 10.5
+dispute, 21, 58,
+chargeback, 21, 58,
+deposit, 21, 60, 3.0
+deposit, 22, 61, 66.25
+deposit, 22, 62, 29.1234
+withdrawal, 22, 63, 11.5
+dispute, 22, 63,
+chargeback, 22, 63,
+deposit, 23, 64, 69.35
+deposit, 23, 65, 30.1234
+withdrawal, 23, 66, 11.5
+dispute, 23, 64,
+dispute, 23, 64,
+deposit, 24, 67, 72.45
+deposit, 24, 68, 31.1234
+withdrawal, 24, 69, 12.5
+withdrawal, 24, 70, 999.0
+resolve, 24, 68,
+deposit, 25, 71, 75.55
+deposit, 25, 72, 32.1234
+withdrawal, 25, 73, 12.5
+dispute, 25, 71,
+resolve, 25, 71,
+deposit, 26, 74, 78.65
+deposit, 26, 75, 33.1234
+withdrawal, 26, 76, 13.5
+dispute, 26, 75,
+chargeback, 26, 75,
+deposit, 26, 77, 3.0
+deposit, 27, 78, 81.75
+deposit, 27, 79, 34.1234
+withdrawal, 27, 80, 13.5
+dispute, 27, 80,
+chargeback, 27, 80,

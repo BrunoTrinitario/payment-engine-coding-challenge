@@ -206,6 +206,22 @@ mod tests {
     }
 
     #[test]
+    fn resolve_on_withdrawal_restores_previous_balance() {
+        let mut l = Ledger::default();
+        tx(&mut l, TxType::Deposit, 1, 1, Some("100")).unwrap();
+        tx(&mut l, TxType::Withdrawal, 1, 2, Some("40")).unwrap();
+        tx(&mut l, TxType::Dispute, 1, 2, None).unwrap();
+        assert_eq!(account(&l, 1).held, d("40"));
+        assert_eq!(account(&l, 1).total(), d("100"));
+
+        tx(&mut l, TxType::Resolve, 1, 2, None).unwrap();
+        let acc = account(&l, 1);
+        assert_eq!(acc.available, d("60"));
+        assert_eq!(acc.held, Decimal::ZERO);
+        assert!(!acc.locked);
+    }
+
+    #[test]
     fn dispute_after_funds_withdrawn_goes_negative() {
         let mut l = Ledger::default();
         tx(&mut l, TxType::Deposit, 1, 1, Some("10")).unwrap();

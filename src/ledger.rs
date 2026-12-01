@@ -22,6 +22,9 @@ impl Ledger {
     fn deposit(&mut self, raw_row: &RawRow) -> Result<(), String> {
         let amount = raw_row.amount.ok_or("missing amount for deposit")?;
         let account = self.accounts.entry(raw_row.client_id).or_default();
+        if account.locked {
+            return Err(format!("account {} is locked", raw_row.client_id));
+        }
         account.available += amount;
         self.transactions.insert(
             raw_row.tx_id,
@@ -232,13 +235,14 @@ mod tests {
     }
 
     #[test]
-    fn locked_account_rejects_withdrawal() {
+    fn locked_account_rejects_withdrawal_and_deposit() {
         let mut l = Ledger::default();
         tx(&mut l, TxType::Deposit, 1, 1, Some("10")).unwrap();
         tx(&mut l, TxType::Deposit, 1, 2, Some("5")).unwrap();
         tx(&mut l, TxType::Dispute, 1, 1, None).unwrap();
         tx(&mut l, TxType::Chargeback, 1, 1, None).unwrap();
         assert!(tx(&mut l, TxType::Withdrawal, 1, 3, Some("1")).is_err());
+        assert!(tx(&mut l, TxType::Deposit, 1, 4, Some("1")).is_err());
         assert_eq!(account(&l, 1).available, d("5"));
     }
 

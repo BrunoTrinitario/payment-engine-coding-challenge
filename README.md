@@ -88,14 +88,12 @@ avoid reinventing the wheel and adding noise to the code.
 **Accounts**
 - An account is created on its first deposit or withdrawal. A withdrawal on a new
   account creates it with a zero balance and then fails for insufficient funds.
-- A locked account still accepts deposits, but rejects withdrawals and any dispute
-  operation, including resolving disputes opened before the lock. Those funds stay in
-  `held` until the account is reviewed manually. Both rules follow common practice in
-  Argentine retail banking and payment apps:
-  - a blocked account can still receive money, which is usually applied to settle the
-    outstanding debt (similar to a garnishment), while normal operations stay frozen;
-  - once a problem locks an account, any other open issues are frozen as well and
-    left to a manual review, instead of being settled automatically.
+- A locked account is frozen: it rejects deposits, withdrawals and any dispute
+  operation, including resolving disputes opened before the lock. The spec only says
+  the account must be "immediately frozen", so this follows its most literal reading.
+  Balances, including any funds in `held`, stay as they are until the account is
+  reviewed manually, as is common practice in Argentine retail banking and payment
+  apps once a problem locks an account.
 
 **Disputes**
 - A dispute is ignored if the transaction doesn't exist, belongs to another client, or
@@ -118,8 +116,8 @@ avoid reinventing the wheel and adding noise to the code.
 - **Negative balances are allowed.** Disputing a deposit whose funds were already
   withdrawn (deposit → withdraw → dispute → chargeback) leaves `available` and `total`
   negative. This reflects money already lost by the platform instead of hiding it, and
-  works as a clear fraud signal. Since the chargeback locks the account but deposits
-  are still accepted, the client can still pay that debt back.
+  works as a clear fraud signal. Since the chargeback locks the account, the debt
+  stays visible until it is settled through a manual review.
 
 ## Error handling
 

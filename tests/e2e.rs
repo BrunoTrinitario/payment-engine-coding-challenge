@@ -114,3 +114,20 @@ fn nonexistent_file_fails() {
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
 }
+
+#[test]
+fn malformed_rows_are_skipped() {
+    let output = run_with_input(
+        "malformed.csv",
+        "type, client, tx, amount
+deposit, 1, 1, 10.0
+transfer, 1, 2, 5.0
+deposit, 70000, 3, 5.0
+deposit, 1, 4, abc
+withdrawal, 1, 5, 3.0
+",
+    );
+    let accounts = parse_accounts(&output);
+    assert_eq!(accounts[&1], (d("7"), d("0"), d("7"), false));
+    assert_eq!(accounts.len(), 1);
+}

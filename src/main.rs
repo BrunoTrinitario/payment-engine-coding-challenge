@@ -3,6 +3,8 @@ mod ledger;
 mod models;
 mod output;
 mod validators;
+use crate::ledger::Ledger;
+use anyhow::Context;
 use std::{
     env,
     ffi::OsString,
@@ -11,8 +13,6 @@ use std::{
     path::{Path, PathBuf},
     process::ExitCode,
 };
-use anyhow::Context;
-use crate::ledger::Ledger;
 
 const USAGE: &str = "usage: cargo run -- <transactions.csv> > <accounts.csv>";
 
@@ -46,14 +46,13 @@ fn parse_args(mut args: impl Iterator<Item = OsString>) -> Result<PathBuf, Strin
 }
 
 fn run(path: &Path) -> anyhow::Result<()> {
-    let file = File::open(path)
-        .with_context(|| format!("failed to open {}", path.display()))?;
+    let file = File::open(path).with_context(|| format!("failed to open {}", path.display()))?;
 
     let mut ledger = Ledger::default();
     for record in input::read_records(file) {
         let record = record.context("failed to parse CSV record")?;
         if let Err(e) = ledger.process_transaction(&record) {
-        eprintln!("skipping transaction {}: {e}", record.tx_id);
+            eprintln!("skipping transaction {}: {e}", record.tx_id);
         }
     }
 

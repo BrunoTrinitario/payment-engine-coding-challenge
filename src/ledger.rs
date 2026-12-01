@@ -1,8 +1,7 @@
 use crate::input::{RawRow, TxType};
+use crate::models::{Account, StoredTx, TxKind, TxState};
 use crate::validators::validate_transaction;
 use std::collections::HashMap;
-use crate::models::{Account, StoredTx, TxKind, TxState};
-
 
 #[derive(Default)]
 pub struct Ledger {
@@ -10,10 +9,9 @@ pub struct Ledger {
     transactions: HashMap<u32, StoredTx>,
 }
 
-impl Ledger{
-
+impl Ledger {
     pub fn process_transaction(&mut self, raw_row: &RawRow) -> Result<(), String> {
-        validate_transaction(&raw_row)?;
+        validate_transaction(raw_row)?;
         match raw_row.tx_type {
             TxType::Deposit => self.deposit(raw_row),
             TxType::Withdrawal => self.withdraw(raw_row),
@@ -25,12 +23,15 @@ impl Ledger{
         let amount = raw_row.amount.ok_or("missing amount for deposit")?;
         let account = self.accounts.entry(raw_row.client_id).or_default();
         account.available += amount;
-        self.transactions.insert(raw_row.tx_id, StoredTx {
-            client_id: raw_row.client_id,
-            kind: TxKind::Deposit,
-            amount,
-            state: TxState::Normal,
-        });
+        self.transactions.insert(
+            raw_row.tx_id,
+            StoredTx {
+                client_id: raw_row.client_id,
+                kind: TxKind::Deposit,
+                amount,
+                state: TxState::Normal,
+            },
+        );
         Ok(())
     }
 
@@ -41,15 +42,21 @@ impl Ledger{
             return Err(format!("account {} is locked", raw_row.client_id));
         }
         if account.available < amount {
-            return Err(format!("insufficient funds for client {}", raw_row.client_id));
+            return Err(format!(
+                "insufficient funds for client {}",
+                raw_row.client_id
+            ));
         }
         account.available -= amount;
-        self.transactions.insert(raw_row.tx_id, StoredTx {
-            client_id: raw_row.client_id,
-            kind: TxKind::Withdrawal,
-            amount,
-            state: TxState::Normal,
-        });
+        self.transactions.insert(
+            raw_row.tx_id,
+            StoredTx {
+                client_id: raw_row.client_id,
+                kind: TxKind::Withdrawal,
+                amount,
+                state: TxState::Normal,
+            },
+        );
         Ok(())
     }
 
@@ -57,13 +64,13 @@ impl Ledger{
         let Some(tx) = self.transactions.get_mut(&raw_row.tx_id) else {
             return Err("transaction not found".into());
         };
-        
+
         if tx.client_id != raw_row.client_id {
             return Err("transaction client ID does not match dispute client ID".into());
         };
 
         let Some(account) = self.accounts.get_mut(&raw_row.client_id) else {
-            return Err("account not found".into())
+            return Err("account not found".into());
         };
 
         if account.locked {
@@ -71,7 +78,7 @@ impl Ledger{
         }
 
         let amount = tx.amount;
-        match(tx.state, raw_row.tx_type) {
+        match (tx.state, raw_row.tx_type) {
             (TxState::Normal, TxType::Dispute) => {
                 if tx.kind == TxKind::Deposit {
                     account.available -= amount;
@@ -94,21 +101,22 @@ impl Ledger{
                 account.locked = true;
                 tx.state = TxState::ChargedBack;
             }
-            _ => { 
+            _ => {
                 return Err("invalid dispute operation".into());
             }
         }
         Ok(())
     }
 
-
     pub fn get_account_list(&self) -> Vec<(u16, &Account)> {
-        let account_list: Vec<(u16, &Account)> = self.accounts.iter().map(|(client_id, account)| (*client_id, account)).collect();
+        let account_list: Vec<(u16, &Account)> = self
+            .accounts
+            .iter()
+            .map(|(client_id, account)| (*client_id, account))
+            .collect();
         account_list
     }
-
 }
-
 
 #[cfg(test)]
 mod tests {
@@ -119,8 +127,19 @@ mod tests {
         s.parse().unwrap()
     }
 
-    fn tx(ledger: &mut Ledger, tx_type: TxType, client_id: u16, tx_id: u32, amount: Option<&str>) -> Result<(), String> {
-        ledger.process_transaction(&RawRow { tx_type, client_id, tx_id, amount: amount.map(d) })
+    fn tx(
+        ledger: &mut Ledger,
+        tx_type: TxType,
+        client_id: u16,
+        tx_id: u32,
+        amount: Option<&str>,
+    ) -> Result<(), String> {
+        ledger.process_transaction(&RawRow {
+            tx_type,
+            client_id,
+            tx_id,
+            amount: amount.map(d),
+        })
     }
 
     fn account(ledger: &Ledger, client_id: u16) -> &Account {

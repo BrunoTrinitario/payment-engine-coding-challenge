@@ -237,3 +237,8 @@ financial system, and used it as a reference for this design.
   covering every scenario) and `demo_output_transaction.csv`, the program's output for
   it, reviewed by hand as a reference. It is not checked by an automated test.
 
+## AI assistance
+
+[`prompts.md`](prompts.md) lists the prompts used with an AI assistant to build the
+system. Everything not covered by a prompt was done by hand.
+

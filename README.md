@@ -104,6 +104,11 @@ avoid reinventing the wheel and adding noise to the code.
   dispute to tell whether it's the same claim or a different one, even though the
   initial dispute usually closes every open question. Since the engine can't tell the
   two apart, it doesn't block the new dispute.
+  - **Note (possible improvement):** a new `Resolved` state could mark a transaction
+    that was disputed and resolved, keeping that history and rejecting any new
+    dispute on it, as a final state like `ChargedBack`. It's a small change: resolve
+    would move the transaction to `Resolved` instead of `Normal`, and the state
+    machine already rejects any action that isn't listed.
 - **Disputed deposits** follow the spec: `available` → `held` on dispute, back on
   resolve, removed from `held` and account locked on chargeback.
 - **Disputed withdrawals** are also supported, since reversing a withdrawal made by a

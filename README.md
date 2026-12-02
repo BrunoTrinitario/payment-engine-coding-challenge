@@ -68,7 +68,9 @@ client,available,held,total,locked
   with the `serde-str` feature so amounts are parsed straight from the CSV text; without
   it, the CSV reader turns them into `f64` first and large amounts lose precision.
 - **`anyhow`**: error propagation with context (e.g. `failed to open <file>`) in `main`,
-  where errors only need to be reported, not handled case by case.
+  where errors only need to be reported, not handled case by case. A vanilla alternative
+  would be `Box<dyn Error>` with `map_err`, at the cost of losing the error chain: the
+  original cause gets flattened into the message text.
 
 **Note:** `rust_decimal` and `anyhow` could be avoided, but that would mean writing our
 own code to keep decimal arithmetic exact and to propagate errors. They were kept to

@@ -3,7 +3,6 @@ use rust_decimal::Decimal;
 
 pub fn validate_transaction(raw_row: &RawRow) -> Result<bool, String> {
     validate_amount(&raw_row.tx_type, &raw_row.amount)?;
-
     Ok(true)
 }
 

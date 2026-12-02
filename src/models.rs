@@ -6,23 +6,12 @@ pub enum TxKind {
     Withdrawal,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub struct Account {
     pub available: Decimal,
     pub held: Decimal,
     pub locked: bool,
 }
-
-impl Default for Account {
-    fn default() -> Self {
-        Self {
-            available: Decimal::ZERO,
-            held: Decimal::ZERO,
-            locked: false,
-        }
-    }
-}
-
 impl Account {
     pub fn total(&self) -> Decimal {
         self.available + self.held

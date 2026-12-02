@@ -20,7 +20,7 @@ impl Ledger {
     }
 
     fn deposit(&mut self, raw_row: &RawRow) -> Result<(), String> {
-        let amount = raw_row.amount.ok_or("missing amount for deposit")?;
+        let amount = raw_row.amount.expect("validated by validate_transaction");
         let account = self.accounts.entry(raw_row.client_id).or_default();
         if account.locked {
             return Err(format!("account {} is locked", raw_row.client_id));
@@ -39,7 +39,7 @@ impl Ledger {
     }
 
     fn withdraw(&mut self, raw_row: &RawRow) -> Result<(), String> {
-        let amount = raw_row.amount.ok_or("missing amount")?;
+        let amount = raw_row.amount.expect("validated by validate_transaction");
         let account = self.accounts.entry(raw_row.client_id).or_default();
         if account.locked {
             return Err(format!("account {} is locked", raw_row.client_id));

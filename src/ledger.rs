@@ -12,6 +12,9 @@ pub struct Ledger {
 impl Ledger {
     pub fn process_transaction(&mut self, raw_row: &RawRow) -> Result<(), String> {
         validate_transaction(raw_row)?;
+        if self.is_locked(raw_row.client_id) {
+            return Err(format!("account {} is locked", raw_row.client_id));
+        }
         match raw_row.tx_type {
             TxType::Deposit => self.deposit(raw_row),
             TxType::Withdrawal => self.withdraw(raw_row),
@@ -22,9 +25,6 @@ impl Ledger {
     fn deposit(&mut self, raw_row: &RawRow) -> Result<(), String> {
         let amount = raw_row.amount.expect("validated by validate_transaction");
         let account = self.accounts.entry(raw_row.client_id).or_default();
-        if account.locked {
-            return Err(format!("account {} is locked", raw_row.client_id));
-        }
         account.available += amount;
         self.transactions.insert(
             raw_row.tx_id,
@@ -41,9 +41,6 @@ impl Ledger {
     fn withdraw(&mut self, raw_row: &RawRow) -> Result<(), String> {
         let amount = raw_row.amount.expect("validated by validate_transaction");
         let account = self.accounts.entry(raw_row.client_id).or_default();
-        if account.locked {
-            return Err(format!("account {} is locked", raw_row.client_id));
-        }
         if account.available < amount {
             return Err(format!(
                 "insufficient funds for client {}",
@@ -75,10 +72,6 @@ impl Ledger {
         let Some(account) = self.accounts.get_mut(&raw_row.client_id) else {
             return Err("account not found".into());
         };
-
-        if account.locked {
-            return Err(format!("account {} is locked", raw_row.client_id));
-        }
 
         let amount = tx.amount;
         match (tx.state, raw_row.tx_type) {
@@ -118,6 +111,12 @@ impl Ledger {
             .map(|(client_id, account)| (*client_id, account))
             .collect();
         account_list
+    }
+
+    fn is_locked(&self, client_id: u16) -> bool {
+        self.accounts
+            .get(&client_id)
+            .is_some_and(|account| account.locked)
     }
 }
 
